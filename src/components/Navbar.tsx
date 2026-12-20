@@ -29,9 +29,9 @@ export function Navbar() {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Close dropdowns and mobile drawer on outside click or Escape
+  // Close dropdowns and mobile drawer on outside click/tap or Escape
   useEffect(() => {
-    function handlePointerDown(event: MouseEvent) {
+    function handlePointerDown(event: PointerEvent) {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setOpenDropdown(null);
         setMobileMenuOpen(false);
@@ -45,10 +45,10 @@ export function Navbar() {
       }
     }
 
-    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);

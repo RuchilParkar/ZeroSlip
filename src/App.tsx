@@ -1,110 +1,144 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { MusicToggle } from './components/MusicToggle';
 import { Navbar } from './components/Navbar';
-import { EXPLORE_DROPDOWN, MEMORIES_DROPDOWN, PRIMARY_NAV_LINKS } from './data/navigation';
 
-interface PageShellProps {
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  accent?: 'rose' | 'gold';
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const OurStoryPage = lazy(() =>
+  import('./pages/OurStoryPage').then((m) => ({ default: m.OurStoryPage })),
+);
+const PlaylistPage = lazy(() =>
+  import('./pages/PlaylistPage').then((m) => ({ default: m.PlaylistPage })),
+);
+const DistancePage = lazy(() =>
+  import('./pages/DistancePage').then((m) => ({ default: m.DistancePage })),
+);
+const MissYouPage = lazy(() =>
+  import('./pages/MissYouPage').then((m) => ({ default: m.MissYouPage })),
+);
+const LetterPage = lazy(() =>
+  import('./pages/LetterPage').then((m) => ({ default: m.LetterPage })),
+);
+const MomentsPage = lazy(() =>
+  import('./pages/MomentsPage').then((m) => ({ default: m.MomentsPage })),
+);
+const ReasonsPage = lazy(() =>
+  import('./pages/ReasonsPage').then((m) => ({ default: m.ReasonsPage })),
+);
+const LoveJarPage = lazy(() =>
+  import('./pages/LoveJarPage').then((m) => ({ default: m.LoveJarPage })),
+);
+const BucketListPage = lazy(() =>
+  import('./pages/BucketListPage').then((m) => ({ default: m.BucketListPage })),
+);
+const OurGamePage = lazy(() =>
+  import('./pages/OurGamePage').then((m) => ({ default: m.OurGamePage })),
+);
+const OurFuturePage = lazy(() =>
+  import('./pages/OurFuturePage').then((m) => ({ default: m.OurFuturePage })),
+);
+
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Me & You · N & R',
+  '/our-story': 'Our Story · N & R',
+  '/playlist': 'Playlist · N & R',
+  '/distance': 'Distance · N & R',
+  '/miss-you': 'Miss You · N & R',
+  '/memories/miss-you': 'Miss You · N & R',
+  '/letter': 'A Letter For You · N & R',
+  '/memories/letter': 'A Letter For You · N & R',
+  '/moments': 'Moments & Milestones · N & R',
+  '/memories/moments': 'Moments & Milestones · N & R',
+  '/reasons': '100 Reasons · N & R',
+  '/memories/reasons': '100 Reasons · N & R',
+  '/love-jar': 'The Love Jar · N & R',
+  '/memories/love-jar': 'The Love Jar · N & R',
+  '/bucket-list': 'Bucket List · N & R',
+  '/explore/bucket-list': 'Bucket List · N & R',
+  '/our-game': 'Our Game · N & R',
+  '/explore/our-game': 'Our Game · N & R',
+  '/our-future': 'Our Future · N & R',
+  '/explore/our-future': 'Our Future · N & R',
+};
+
+function PageTitleUpdater() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.title = ROUTE_TITLES[pathname] ?? 'N & R · Little Moments & Wishes';
+  }, [pathname]);
+
+  return null;
 }
 
-function PageShell({ eyebrow, title, subtitle, accent = 'rose' }: PageShellProps) {
+function RouteFallback() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <section className="rounded-3xl border border-rose-500/15 bg-[#120c10]/80 p-8 sm:p-12">
-        <p
-          className={[
-            'text-xs font-medium tracking-wide',
-            accent === 'gold' ? 'text-amber-300' : 'text-rose-300/85',
-          ].join(' ')}
-        >
-          {eyebrow}
-        </p>
-        <h1 className="mt-3 font-serif text-3xl font-medium tracking-tight text-stone-100 sm:text-5xl">
-          {title}
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-stone-400">{subtitle}</p>
-      </section>
-
-      {/* Scrollable sample cards to demonstrate the sticky blur navbar */}
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {[1, 2, 3, 4, 5, 6].map((item) => (
-          <div
-            key={item}
-            className="h-52 rounded-2xl border border-rose-500/12 bg-[#140d11]/60 p-6"
-          >
-            <div className="h-2.5 w-20 rounded-full bg-rose-500/20" />
-            <div className="mt-4 h-4 w-3/4 rounded-full bg-stone-800/80" />
-            <div className="mt-2.5 h-3 w-full rounded-full bg-stone-800/50" />
-            <div className="mt-2 h-3 w-5/6 rounded-full bg-stone-800/40" />
-          </div>
-        ))}
-      </div>
-    </main>
+    <div className="flex min-h-[60vh] items-center justify-center px-4 text-sm text-rose-200/75">
+      Loading…
+    </div>
   );
 }
 
 export function App() {
   return (
-    <BrowserRouter>
-      <div className="relative min-h-screen bg-[#0b080a] text-stone-100">
-        {/* Subtle ambient backdrop so blur transparency on sticky header & dropdowns is visible */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_75%_50%_at_50%_-10%,rgba(225,29,72,0.14),transparent)]"
-        />
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <PageTitleUpdater />
 
-        <Navbar />
+        <div className="relative min-h-screen overflow-x-clip bg-[#0b080a] text-stone-100">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:border focus:border-rose-300/60 focus:bg-[#170e13] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-rose-100"
+          >
+            Skip to content
+          </a>
 
-        <Routes>
-          {PRIMARY_NAV_LINKS.map((link) => (
-            <Route
-              key={link.to}
-              path={link.to}
-              element={
-                <PageShell
-                  eyebrow="Our Space"
-                  title={link.label}
-                  subtitle={`You are viewing the ${link.label} page. Scroll down to test the sticky backdrop blur, or open Memories and Explore in the top navbar.`}
-                />
-              }
-            />
-          ))}
+          {/* Subtle ambient backdrop so blur transparency on sticky header & dropdowns is visible */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_75%_50%_at_50%_-10%,rgba(225,29,72,0.14),transparent)]"
+          />
 
-          {MEMORIES_DROPDOWN.items.map((item) => (
-            <Route
-              key={item.to}
-              path={item.to}
-              element={
-                <PageShell
-                  eyebrow={MEMORIES_DROPDOWN.header}
-                  title={item.title}
-                  subtitle={item.subtitle}
-                />
-              }
-            />
-          ))}
+          <Navbar />
 
-          {EXPLORE_DROPDOWN.items.map((item) => (
-            <Route
-              key={item.to}
-              path={item.to}
-              element={
-                <PageShell
-                  eyebrow={EXPLORE_DROPDOWN.header}
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  accent="gold"
-                />
-              }
-            />
-          ))}
+          <div id="main-content">
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/our-story" element={<OurStoryPage />} />
+                <Route path="/playlist" element={<PlaylistPage />} />
+                <Route path="/distance" element={<DistancePage />} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </div>
-    </BrowserRouter>
+                {/* Memories pages (accessible at both /<slug> and /memories/<slug>) */}
+                <Route path="/miss-you" element={<MissYouPage />} />
+                <Route path="/memories/miss-you" element={<MissYouPage />} />
+                <Route path="/letter" element={<LetterPage />} />
+                <Route path="/memories/letter" element={<LetterPage />} />
+                <Route path="/moments" element={<MomentsPage />} />
+                <Route path="/memories/moments" element={<MomentsPage />} />
+                <Route path="/reasons" element={<ReasonsPage />} />
+                <Route path="/memories/reasons" element={<ReasonsPage />} />
+                <Route path="/love-jar" element={<LoveJarPage />} />
+                <Route path="/memories/love-jar" element={<LoveJarPage />} />
+
+                {/* Explore pages (accessible at both /<slug> and /explore/<slug>) */}
+                <Route path="/bucket-list" element={<BucketListPage />} />
+                <Route path="/explore/bucket-list" element={<BucketListPage />} />
+                <Route path="/our-game" element={<OurGamePage />} />
+                <Route path="/explore/our-game" element={<OurGamePage />} />
+                <Route path="/our-future" element={<OurFuturePage />} />
+                <Route path="/explore/our-future" element={<OurFuturePage />} />
+
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </div>
+
+          <MusicToggle />
+        </div>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
 
